@@ -97,6 +97,15 @@ export function initAudio() {
     }
 }
 
+export function getAnalyserData() {
+    if (analyser && beatDetector) {
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(dataArray);
+        return dataArray;
+    }
+    return null;
+}
+
 async function setupBackgroundMusic() {
     if (!audioCtx) initAudio();
     if (!audioCtx || backgroundMusicSource) return;

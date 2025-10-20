@@ -48,13 +48,26 @@ html, body {
     z-index: -1;
 }
 
+#visualizer-canvas {
+    position: absolute;
+    max-width: 90vw;
+    max-height: 90vh;
+    aspect-ratio: 1 / 1;
+    background-color: transparent;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+}
+
 #game-canvas {
     max-width: 90vw;
     max-height: 90vh;
     aspect-ratio: 1 / 1;
     background-color: transparent;
     border-radius: 50%;
-    touch-action: none; /* Prevents double tap zoom */
+    touch-action: none;
+    position: relative;
+    z-index: 1;
 }
 
 #ui-container {

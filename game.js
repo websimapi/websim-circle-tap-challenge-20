@@ -1,6 +1,6 @@
 import { hsl } from 'd3-color';
 import { getHslStringForLevel, isAngleInArc, getComputedColors } from './utils.js';
-import { initAudio, playSuccess, playFail, playStart, checkForBeat } from './audio.js';
+import { initAudio, playSuccess, playFail, playStart, checkForBeat, getAnalyserData } from './audio.js';
 
 export const difficulties = {
     easy: { speed: 1.2 * Math.PI, size: 0.4, trackWidthFactor: 0.12 }, 
@@ -14,6 +14,12 @@ export class Game {
         this.ctx = canvas.getContext('2d');
         this.colors = getComputedColors();
         this.backgroundPulseEl = document.getElementById('background-pulse');
+        
+        // Create visualizer canvas
+        this.visualizerCanvas = document.createElement('canvas');
+        this.visualizerCanvas.id = 'visualizer-canvas';
+        this.visualizerCtx = this.visualizerCanvas.getContext('2d');
+        this.canvas.parentElement.insertBefore(this.visualizerCanvas, this.canvas);
         
         // Canvas/Drawing state
         this.devicePixelRatio = window.devicePixelRatio || 1;
@@ -73,10 +79,17 @@ export class Game {
         
         this.canvas.style.width = `${canvasSize}px`;
         this.canvas.style.height = `${canvasSize}px`;
+        
+        // Size visualizer canvas to match
+        this.visualizerCanvas.style.width = `${canvasSize}px`;
+        this.visualizerCanvas.style.height = `${canvasSize}px`;
 
         this.size = canvasSize * this.devicePixelRatio;
         this.canvas.width = this.size;
         this.canvas.height = this.size;
+        
+        this.visualizerCanvas.width = this.size;
+        this.visualizerCanvas.height = this.size;
         
         this.radius = this.size * 0.4;
         this.lineWidth = this.size * difficulties[this.currentDifficulty].trackWidthFactor;
@@ -197,11 +210,59 @@ export class Game {
         this.ctx.restore();
     }
 
+    drawVisualizer() {
+        const analyserData = getAnalyserData();
+        if (!analyserData) return;
+
+        this.visualizerCtx.clearRect(0, 0, this.size, this.size);
+        this.visualizerCtx.save();
+        this.visualizerCtx.translate(this.size / 2, this.size / 2);
+
+        const barCount = 64;
+        const barWidth = (Math.PI * 2) / barCount;
+        const visualizerRadius = this.radius * 1.35;
+        
+        for (let i = 0; i < barCount; i++) {
+            const dataIndex = Math.floor((i / barCount) * analyserData.length);
+            const value = analyserData[dataIndex] / 255;
+            const barHeight = value * this.radius * 0.25;
+            
+            const angle = (i / barCount) * Math.PI * 2;
+            
+            this.visualizerCtx.beginPath();
+            this.visualizerCtx.arc(
+                0, 
+                0, 
+                visualizerRadius, 
+                angle - barWidth / 2, 
+                angle + barWidth / 2
+            );
+            this.visualizerCtx.arc(
+                0, 
+                0, 
+                visualizerRadius + barHeight, 
+                angle + barWidth / 2, 
+                angle - barWidth / 2,
+                true
+            );
+            this.visualizerCtx.closePath();
+            
+            const hue = (i / barCount) * 360;
+            this.visualizerCtx.fillStyle = `hsla(${hue}, 70%, 50%, ${0.3 + value * 0.4})`;
+            this.visualizerCtx.fill();
+        }
+
+        this.visualizerCtx.restore();
+    }
+
     gameLoop(currentTime) {
         if (this.gameState !== 'playing') return;
 
         const deltaTime = (currentTime - this.lastFrameTime) / 1000;
         this.lastFrameTime = currentTime;
+
+        // Draw visualizer
+        this.drawVisualizer();
 
         // Handle audio-visual pulse
         if (checkForBeat()) {
