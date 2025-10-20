@@ -42,7 +42,8 @@ html, body {
     border-radius: 50%;
     box-shadow: 0 0 20px rgba(0,0,0,0.5);
     touch-action: none; /* Prevents double tap zoom */
-    transition: background-color 0.2s ease-in-out;
+    transition: background-color 0.2s ease-in-out, transform 0.1s ease-out;
+    transform: scale(var(--pulse-scale, 1));
 }
 
 #ui-container {

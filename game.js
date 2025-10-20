@@ -165,23 +165,20 @@ export class Game {
         this.ctx.save();
         this.ctx.translate(this.size / 2, this.size / 2);
 
-        const currentRadius = this.radius * this.pulseFactor;
-        const currentLineWidth = this.lineWidth * this.pulseFactor;
-
         // Draw track
         this.ctx.beginPath();
-        this.ctx.arc(0, 0, currentRadius, 0, Math.PI * 2);
+        this.ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
         this.ctx.strokeStyle = this.colors.secondary;
-        this.ctx.lineWidth = currentLineWidth;
+        this.ctx.lineWidth = this.lineWidth;
         this.ctx.lineCap = 'butt';
         this.ctx.stroke();
 
         // Draw target zone
         if (this.targetSize > 0) {
             this.ctx.beginPath();
-            this.ctx.arc(0, 0, currentRadius, this.targetStartAngle, this.targetStartAngle + this.targetSize);
+            this.ctx.arc(0, 0, this.radius, this.targetStartAngle, this.targetStartAngle + this.targetSize);
             this.ctx.strokeStyle = this.currentColorHsl.toString();
-            this.ctx.lineWidth = currentLineWidth * 0.95;
+            this.ctx.lineWidth = this.lineWidth * 0.95;
             this.ctx.lineCap = 'round';
             this.ctx.stroke();
         }
@@ -189,10 +186,10 @@ export class Game {
         // Draw rotating line
         this.ctx.rotate(this.angle);
         this.ctx.beginPath();
-        this.ctx.moveTo(currentRadius - currentLineWidth / 2, 0);
-        this.ctx.lineTo(currentRadius + currentLineWidth / 2, 0);
+        this.ctx.moveTo(this.radius - this.lineWidth / 2, 0);
+        this.ctx.lineTo(this.radius + this.lineWidth / 2, 0);
         this.ctx.strokeStyle = this.colors.fail;
-        this.ctx.lineWidth = currentLineWidth / 2.5;
+        this.ctx.lineWidth = this.lineWidth / 2.5;
         this.ctx.lineCap = 'butt';
         this.ctx.stroke();
         
@@ -211,6 +208,7 @@ export class Game {
         } else {
             this.pulseFactor = Math.max(1.0, this.pulseFactor * this.pulseDecay);
         }
+        this.canvas.style.setProperty('--pulse-scale', this.pulseFactor);
 
         // Smooth color interpolation
         const lerpFactor = Math.min(deltaTime * 2.5, 1);
