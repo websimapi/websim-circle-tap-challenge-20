@@ -28,6 +28,7 @@ export class Game {
         this.lineWidth = 0;
         this.pulseFactor = 1.0;
         this.pulseDecay = 0.95;
+        this.visualizerAnimationFrameId = null;
 
         // Game state
         this.gameState = 'start';
@@ -52,6 +53,8 @@ export class Game {
         this.onGameOver = null;
         this.onScoreUpdate = null;
         this.onLevelUp = null;
+
+        this.startVisualizerLoop();
     }
 
     resizeCanvas() {
@@ -255,14 +258,25 @@ export class Game {
         this.visualizerCtx.restore();
     }
 
+    startVisualizerLoop() {
+        if (this.visualizerAnimationFrameId) return;
+        const loop = () => {
+            this.drawVisualizer();
+            this.backgroundPulseEl.style.setProperty(
+                '--pulse-scale',
+                checkForBeat() ? 1.03 : Math.max(1.0, this.pulseFactor * this.pulseDecay)
+            );
+            this.pulseFactor = parseFloat(getComputedStyle(this.backgroundPulseEl).getPropertyValue('--pulse-scale')) || 1.0;
+            this.visualizerAnimationFrameId = requestAnimationFrame(loop);
+        };
+        this.visualizerAnimationFrameId = requestAnimationFrame(loop);
+    }
+
     gameLoop(currentTime) {
         if (this.gameState !== 'playing') return;
 
         const deltaTime = (currentTime - this.lastFrameTime) / 1000;
         this.lastFrameTime = currentTime;
-
-        // Draw visualizer
-        this.drawVisualizer();
 
         // Handle audio-visual pulse
         if (checkForBeat()) {
