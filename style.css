@@ -34,16 +34,27 @@ html, body {
     position: relative;
 }
 
+#background-pulse {
+    position: absolute;
+    width: 95vmax;
+    height: 95vmax;
+    max-width: 95vw;
+    max-height: 95vh;
+    background-color: var(--primary-color);
+    border-radius: 50%;
+    filter: blur(10px);
+    transform: scale(var(--pulse-scale, 1));
+    transition: transform 0.1s ease-out, background-color 0.2s ease-in-out;
+    z-index: -1;
+}
+
 #game-canvas {
     max-width: 90vw;
     max-height: 90vh;
     aspect-ratio: 1 / 1;
-    background-color: var(--primary-color);
+    background-color: transparent;
     border-radius: 50%;
-    box-shadow: 0 0 20px rgba(0,0,0,0.5);
     touch-action: none; /* Prevents double tap zoom */
-    transition: background-color 0.2s ease-in-out, transform 0.1s ease-out;
-    transform: scale(var(--pulse-scale, 1));
 }
 
 #ui-container {

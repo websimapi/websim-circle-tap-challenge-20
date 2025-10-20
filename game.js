@@ -13,6 +13,7 @@ export class Game {
         this.canvas = canvas;
         this.ctx = canvas.getContext('2d');
         this.colors = getComputedColors();
+        this.backgroundPulseEl = document.getElementById('background-pulse');
         
         // Canvas/Drawing state
         this.devicePixelRatio = window.devicePixelRatio || 1;
@@ -208,7 +209,7 @@ export class Game {
         } else {
             this.pulseFactor = Math.max(1.0, this.pulseFactor * this.pulseDecay);
         }
-        this.canvas.style.setProperty('--pulse-scale', this.pulseFactor);
+        this.backgroundPulseEl.style.setProperty('--pulse-scale', this.pulseFactor);
 
         // Smooth color interpolation
         const lerpFactor = Math.min(deltaTime * 2.5, 1);
